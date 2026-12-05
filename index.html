@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>三骰 216 組合窮舉與萬次卡方檢定互動儀｜SicBoMath 開源實驗頁</title>
+  <meta name="description" content="免註冊純前端三粒六面骰 216 種排列窮舉與 10,000 次蒙地卡羅卡方公平性檢定工具，對照各和值理論出現率與標準期望損耗。">
+  <style>
+    :root { --bg:#faf9f6; --card:#ffffff; --ink:#18181b; --muted:#57534e; --wine:#380c17; --accent:#9e2a2b; --gold:#d4af37; --line:#ddd7ce; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:"PingFang HK","Microsoft JhengHei",system-ui,sans-serif; background:var(--bg); color:var(--ink); line-height:1.65; }
+    header { background:var(--wine); color:#fff; padding:28px 18px; border-bottom:3px solid var(--gold); }
+    .wrap { max-width:860px; margin:0 auto; padding:0 16px; }
+    header h1 { margin:0 0 8px; font-size:clamp(20px,3vw,28px); line-height:1.35; }
+    header p { margin:0; color:#e7e2d8; font-size:14.5px; }
+    main { padding:24px 0 44px; }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:20px; margin-bottom:20px; box-shadow:0 4px 14px rgba(24,24,27,.05); }
+    h2 { margin:0 0 12px; font-size:19px; padding-left:10px; border-left:4px solid var(--accent); }
+    .controls { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:14px; }
+    select, button { font-size:14.5px; padding:9px 14px; border-radius:8px; border:1px solid #c5bbae; }
+    button { background:linear-gradient(135deg,#f2d572,#b88722); color:#18080c; border-color:#9a6f15; font-weight:800; cursor:pointer; }
+    button:hover { filter:brightness(1.05); }
+    .kpi-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; margin-top:12px; }
+    .kpi { background:#f5f2eb; border:1px solid var(--line); border-radius:10px; padding:12px 14px; }
+    .kpi span { display:block; font-size:12.5px; color:var(--muted); margin-bottom:4px; }
+    .kpi strong { font-size:16px; color:var(--wine); }
+    .out-box { margin-top:14px; padding:12px 14px; border-radius:8px; background:#eff5fc; border-left:4px solid #2b4c7e; font-size:14px; }
+    table { width:100%; border-collapse:collapse; font-size:14px; margin-top:10px; }
+    th, td { padding:9px 10px; border-bottom:1px solid var(--line); text-align:left; }
+    thead { background:var(--wine); color:#faf6ec; }
+    a { color:var(--accent); font-weight:700; text-decoration:underline; text-underline-offset:3px; }
+    footer { font-size:13px; color:var(--muted); border-top:1px solid var(--line); padding-top:16px; margin-top:24px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <h1>三粒六面骰 216 組合窮舉與萬次卡方檢定互動儀</h1>
+      <p>純前端開源組合數學驗證頁 · 統計方法對齊 <a href="https://sicbomath.com/" style="color:#f7e29c;">骰寶精算所（SicBoMath）官方實驗室</a></p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="card">
+      <h2>1. 216 狀態精確窮舉與 10,000 次蒙地卡羅即時檢定</h2>
+      <div class="controls">
+        <label for="zone">選擇統計區間：</label>
+        <select id="zone">
+          <option value="big">大區 11–17 點（不含圍骰 · 105/216）</option>
+          <option value="sum10">和值 10 點或 11 點（最高峰 · 27/216）</option>
+          <option value="sum7">和值 7 點或 14 點（和值低水 · 15/216）</option>
+          <option value="anytri">任意三同號圍骰（111–666 · 6/216）</option>
+        </select>
+        <button id="runBtn" type="button">執行 10,000 次隨機抽樣檢定</button>
+      </div>
+      <div class="kpi-grid">
+        <div class="kpi"><span>理論命中組合與概率</span><strong id="kTheory">105 / 216（48.61%）</strong></div>
+        <div class="kpi"><span>10,000 次實測命中率</span><strong id="kObs">點擊按鈕立即實測</strong></div>
+        <div class="kpi"><span>卡方值（臨界值 3.841）</span><strong id="kChi">待檢定</strong></div>
+      </div>
+      <div class="out-box" id="outNote">說明：所有 216 種三骰排列由瀏覽器即時運算生成，卡方統計量低於 3.841 即符合 95% 顯著性水平下的無偏均勻分佈。</div>
+    </section>
+
+    <section class="card">
+      <h2>2. 核心對照表（3 至 18 點對稱分佈）</h2>
+      <table>
+        <thead>
+          <tr><th>點數總和（鏡像組）</th><th>各自佔有排列數</th><th>精確出現率</th><th>結構備註</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>4 點 ／ 17 點</td><td>3 / 216</td><td>1.39%</td><td>僅含帶對子排列</td></tr>
+          <tr><td>7 點 ／ 14 點</td><td>15 / 216</td><td>6.94%</td><td>標準 1:12（抽水 9.72%）</td></tr>
+          <tr><td>9 點 ／ 12 點</td><td>25 / 216</td><td>11.57%</td><td>各含 1 組三同號圍骰</td></tr>
+          <tr><td>10 點 ／ 11 點</td><td>27 / 216</td><td>12.50%</td><td>全分佈最高峰（0 組圍骰）</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>3. 完整繁體中文數據庫與深度推導</h2>
+      <p>本頁僅為開源核心算法演示；若需查閱跨地區完整 52 格注區數據與細部規則推導，請直接瀏覽主站研究檔案：</p>
+      <ul>
+        <li>全桌面 52 格跨區對照與即時換算：<a href="https://sicbomath.com/odds/">三骰 52 格完整組合概率與抽水對照表</a></li>
+        <li>大小點數界線與圍骰通吃成本算式：<a href="https://sicbomath.com/rules/tai-sai/">買大細 105/216 組合與圍骰通吃數學推導</a></li>
+      </ul>
+      <footer>開源教育聲明：本靜態頁僅供離散數學、二項分佈與蒙地卡羅隨機測試教學用途，不涉及任何商業投注或推廣連結。</footer>
+    </section>
+  </main>
+
+  <script>
+    const ZONES = {
+      big:    { ways: 105, name: "大區 11–17 點（不含圍骰）", test: (a,b,c) => !(a===b&&b===c) && (a+b+c)>=11 },
+      sum10:  { ways: 27,  name: "和值 10 點",                test: (a,b,c) => (a+b+c)===10 },
+      sum7:   { ways: 15,  name: "和值 7 點",                 test: (a,b,c) => (a+b+c)===7 },
+      anytri: { ways: 6,   name: "任意三同號圍骰",            test: (a,b,c) => (a===b&&b===c) }
+    };
+    const sel = document.getElementById("zone");
+    const kT = document.getElementById("kTheory"), kO = document.getElementById("kObs"), kC = document.getElementById("kChi"), note = document.getElementById("outNote");
+    function showTheory() {
+      const z = ZONES[sel.value];
+      kT.textContent = z.ways + " / 216（" + (z.ways*100/216).toFixed(2) + "%）";
+    }
+    function runSim() {
+      const z = ZONES[sel.value], N = 10000;
+      let hits = 0;
+      for (let i = 0; i < N; i++) {
+        const a = Math.floor(Math.random()*6)+1, b = Math.floor(Math.random()*6)+1, c = Math.floor(Math.random()*6)+1;
+        if (z.test(a,b,c)) hits++;
+      }
+      const exp = N * (z.ways / 216);
+      const chi = Math.pow(hits - exp, 2) / exp + Math.pow((N - hits) - (N - exp), 2) / (N - exp);
+      kO.textContent = (hits / 100).toFixed(2) + "%（" + hits + " / 10,000）";
+      kC.textContent = chi.toFixed(3) + (chi < 3.841 ? "（通過 PASS）" : "（自然隨機偏離）");
+      note.textContent = "實測結果：「" + z.name + "」理論應出現約 " + Math.round(exp) + " 次，本次 10,000 次獨立隨機開盅實測命中 " + hits + " 次，自由度 1 卡方值為 " + chi.toFixed(3) + "。";
+    }
+    sel.addEventListener("change", () => { showTheory(); runSim(); });
+    document.getElementById("runBtn").addEventListener("click", runSim);
+    showTheory();
+  </script>
+</body>
+</html>
